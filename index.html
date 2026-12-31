@@ -244,3 +244,166 @@
       <p class="subtitle">Quiero que compartamos un momento solo para nosotros.</p>
 
       <div class="details-pill">
+        📅 Fecha: 03/01/26<br />
+        📍 Lugar: Casita
+      </div>
+
+      <p class="quote">“Entre tantos siglos y lugares en la historia, coincidir contigo es mi descubrimiento favorito.”</p>
+      <p class="question">¿Aceptas nuestra cita? 💖</p>
+
+      <div class="buttons">
+        <button class="btn btn-primary" id="yesBtn">¡Sí, acepto! 💕</button>
+        <button class="btn btn-no" id="noBtn">No</button>
+      </div>
+    </section>
+
+    <!-- Confirmación -->
+    <section class="card hidden" id="successCard">
+      <div class="badge">🎉 ¡Confirmado!</div>
+      <h1>¡Qué emoción!</h1>
+      <p class="success-msg">
+        Sabía que dirías que sí. Nos vemos el <strong>03/01/26</strong> en <strong>casita</strong>.<br />
+        Te amo muchísimo, Amay. Eres mi todo. 💖
+      </p>
+      <a
+        id="waLink"
+        class="btn-wa"
+        href="https://wa.me/?text=%C2%A1S%C3%AD%20acepto!%20Nos%20vemos%20el%2003%2F01%2F26%20en%20casita%20%F0%9F%92%95"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Confirmar por WhatsApp 💬
+      </a>
+    </section>
+  </main>
+
+  <script>
+    // 1. Pétalos flotantes
+    const petalsContainer = document.getElementById('petalsContainer');
+    const petalSymbols = ['🌸', '🌷', '💖', '✨', '🌺'];
+
+    function createPetal() {
+      const petal = document.createElement('div');
+      petal.classList.add('petal');
+      petal.textContent = petalSymbols[Math.floor(Math.random() * petalSymbols.length)];
+      petal.style.left = Math.random() * 100 + 'vw';
+      petal.style.fontSize = Math.random() * 12 + 16 + 'px';
+      petal.style.animationDuration = Math.random() * 4 + 5 + 's';
+      petalsContainer.appendChild(petal);
+
+      setTimeout(() => {
+        petal.remove();
+      }, 9500);
+    }
+
+    setInterval(createPetal, 350);
+
+    // 2. Navegación entre tarjetas
+    const coverCard = document.getElementById('coverCard');
+    const inviteCard = document.getElementById('inviteCard');
+    const successCard = document.getElementById('successCard');
+    const openBtn = document.getElementById('openBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+
+    openBtn.addEventListener('click', () => {
+      coverCard.classList.add('hidden');
+      inviteCard.classList.remove('hidden');
+      startMusic();
+    });
+
+    yesBtn.addEventListener('click', () => {
+      inviteCard.classList.add('hidden');
+      successCard.classList.remove('hidden');
+      launchConfetti();
+    });
+
+    // 3. Botón "No" que se escapa
+    function moveNoButton() {
+      const x = Math.floor(Math.random() * 140) - 70;
+      const y = Math.floor(Math.random() * 80) - 40;
+      noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    noBtn.addEventListener('mouseenter', moveNoButton);
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+    noBtn.addEventListener('click', moveNoButton);
+
+    // 4. Confeti
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      confettiPieces = [];
+      const colors = ['#ffffff', '#ff85b3', '#ffe0ec', '#ffd166', '#ff4d94'];
+      for (let i = 0; i < 120; i++) {
+        confettiPieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: Math.random() * 3 + 2,
+          angle: Math.random() * 360,
+          spin: Math.random() * 8 - 4
+        });
+      }
+      if (animationId) cancelAnimationFrame(animationId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach((p) => {
+        p.y += p.speed;
+        p.angle += p.spin;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.angle * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      confettiPieces = confettiPieces.filter((p) => p.y < canvas.height + 20);
+      if (confettiPieces.length > 0) {
+        animationId = requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    // 5. Música suave tipo "Clair de Lune" con Web Audio API (sin archivos externos)
+    const musicBtn = document.getElementById('musicBtn');
+    let audioCtx = null;
+    let isPlaying = false;
+    let melodyTimer = null;
+    let noteIndex = 0;
+
+    // Arpegio inspirado en Clair de Lune (frecuencias en Hz)
+    const notes = [
+      277.18, 329.63, 415.30, 554.37, 415.30, 329.63,
+      246.94, 329.63, 392.00, 493.88, 392.00, 329.63,
+      220.00, 277.18, 329.63, 440.00, 329.63, 277.18,
+      207.65, 277.18, 329.63, 415.30, 329.63, 277.18
+    ];
+
+    function playNote(freq) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.4);
+      osc.connect(gain
