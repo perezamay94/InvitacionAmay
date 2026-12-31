@@ -1,191 +1,443 @@
-<!-- ... existing code ... -->
-    <!-- Botón flotante orgánico en forma de píldora para controlar "Claro de luna" -->
-    <button id="music-toggle"
-            aria-label="Controlar música Claro de luna"
-            class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-white/90 border-2 border-pinkVibrant/50 shadow-xl flex items-center gap-2 text-pinkRuby hover:bg-pinkSoft transition-all duration-300 focus:outline-none cursor-pointer">
-        <i id="music-icon" class="fa-solid fa-music text-base"></i>
-        <span id="music-label" class="text-xs font-bold tracking-wide">Claro de luna</span>
-    </button>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Amay 💕 | Ernesto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink-deep: #d6006e;
+      --pink-bright: #ff1e8e;
+      --pink-mid: #ff5ca8;
+      --pink-soft: #ffb3d6;
+      --cream: #fff5fa;
+      --gold: #f6c453;
+    }
 
-    <!-- =========================================================
-         1. PORTADA ORGÁNICA (Sello de invitación para Amay)
-    ========================================================== -->
-<!-- ... existing code ... -->
-        /* 1. Abrir portada */
-        const openBtn = document.getElementById('open-btn');
-        const cover = document.getElementById('cover');
-        const fadeElements = document.querySelectorAll('.fade-up');
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        openBtn.addEventListener('click', () => {
-            cover.classList.add('opened');
-            fadeElements.forEach((el, index) => {
-                setTimeout(() => el.classList.add('visible'), 250 + (index * 200));
-            });
+    body {
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #ff4da6, #d6006e 55%, #9e004f 100%);
+      color: var(--cream);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+      padding: 18px;
+    }
 
-            // Iniciar "Claro de luna" automáticamente al abrir la carta
-            startClairDeLune();
-        });
+    /* Pétalos flotantes */
+    .petals-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
 
-        /* 2. Pétalos, corazones y destellos flotando */
-<!-- ... existing code ... -->
-        /* 5. Motor Web Audio API: "Claro de luna" (Claude Debussy)
-              100% integrado, funciona sin conexión y sin enlaces MP3 externos */
-        const musicToggle = document.getElementById('music-toggle');
-        const musicIcon = document.getElementById('music-icon');
-        const musicLabel = document.getElementById('music-label');
+    .petal {
+      position: absolute;
+      top: -40px;
+      font-size: 22px;
+      opacity: 0.85;
+      animation: fall linear infinite;
+    }
 
-        let audioCtx = null;
-        let masterGain = null;
-        let isPlaying = false;
-        let melodyTimer = null;
-        let stepIndex = 0;
+    @keyframes fall {
+      0% {
+        transform: translateY(-40px) rotate(0deg) translateX(0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(110vh) rotate(360deg) translateX(60px);
+        opacity: 0;
+      }
+    }
 
-        // Conversión de nota MIDI a frecuencia (Hz)
-        function midiToFreq(midi) {
-            return 440 * Math.pow(2, (midi - 69) / 12);
+    /* Botón de música */
+    .music-pill {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .music-pill:hover {
+      transform: scale(1.05);
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    /* Tarjeta principal con forma orgánica */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      border-radius: 46px 68px 52px 72px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(80, 0, 40, 0.35);
+      transition: all 0.45s ease;
+    }
+
+    .arch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.24);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .script-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 3.1rem;
+      line-height: 1.1;
+      color: #fff;
+      text-shadow: 0 3px 12px rgba(120, 0, 60, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 22px;
+      color: var(--cream);
+    }
+
+    .details-pill {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 34px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+    }
+
+    .quote {
+      font-style: italic;
+      font-size: 1.05rem;
+      color: #ffe3f1;
+      margin-bottom: 24px;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-height: 58px;
+      position: relative;
+    }
+
+    .btn {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 28px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-yes {
+      background: #fff;
+      color: var(--pink-deep);
+      box-shadow: 0 8px 22px rgba(120, 0, 60, 0.3);
+    }
+
+    .btn-yes:hover {
+      transform: scale(1.07);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      position: relative;
+    }
+
+    .btn-open {
+      background: #fff;
+      color: var(--pink-deep);
+      padding: 15px 34px;
+      font-size: 1.1rem;
+      box-shadow: 0 10px 25px rgba(120, 0, 60, 0.32);
+    }
+
+    .btn-open:hover {
+      transform: scale(1.06);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Confeti */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -12px;
+      z-index: 30;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: confettiFall 2.8s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .whatsapp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+      background: #25d366;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 13px 26px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease;
+    }
+
+    .whatsapp-btn:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="petals-container" id="petals"></div>
+
+  <button class="music-pill" id="musicBtn" type="button">
+    <span id="musicIcon">🎵</span>
+    <span id="musicLabel">Clair de Lune</span>
+  </button>
+
+  <!-- Portada inicial -->
+  <div class="card" id="coverCard">
+    <div class="arch-badge">🏺 Hallazgo especial para Amay</div>
+    <h1 class="script-title">Ernesto &amp; Amay</h1>
+    <p class="subtitle">
+      Desenterré una pequeña sorpresa hecha solo para ti.<br />
+      ¿Te animas a abrirla?
+    </p>
+    <button class="btn btn-open" id="openBtn" type="button">Abrir portada 💕</button>
+  </div>
+
+  <!-- Invitación principal -->
+  <div class="card hidden" id="inviteCard">
+    <div class="arch-badge">🧭 Coordenadas del corazón</div>
+    <h1 class="script-title">¿Me concedes una cita?</h1>
+    <p class="subtitle">Porque eres mi todo y cada momento contigo vale más que cualquier tesoro.</p>
+
+    <div class="details-pill">
+      <div>📅 <strong>Fecha:</strong> 03 / 01 / 26</div>
+      <div>🏡 <strong>Lugar:</strong> Casita</div>
+      <div>💖 <strong>Plan:</strong> Ernesto &amp; Amay</div>
+    </div>
+
+    <p class="quote">“Entre ruinas, historia y tiempo, tú eres mi descubrimiento favorito.”</p>
+
+    <div class="btn-group">
+      <button class="btn btn-yes" id="yesBtn" type="button">¡Sí, quiero! 💕</button>
+      <button class="btn btn-no" id="noBtn" type="button">No 😢</button>
+    </div>
+  </div>
+
+  <!-- Pantalla de confirmación -->
+  <div class="card hidden" id="successCard">
+    <div class="arch-badge">✨ ¡Cita confirmada!</div>
+    <h1 class="script-title">Sabía que dirías que sí</h1>
+    <p class="subtitle">
+      Nos vemos el <strong>03/01/26</strong> en <strong>casita</strong>.<br />
+      Te quiero muchísimo, eres mi todo 💖
+    </p>
+    <a
+      class="whatsapp-btn"
+      id="waLink"
+      href="https://wa.me/?text=%C2%A1S%C3%AD%20acepto%20la%20cita%20del%2003%2F01%2F26%20en%20casita%2C%20Ernesto!%20%F0%9F%92%95"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Confirmar por WhatsApp 💬
+    </a>
+  </div>
+
+  <script>
+    // Pétalos flotantes
+    const petalsContainer = document.getElementById('petals');
+    const petalSymbols = ['🌸', '💗', '🌷', '✨', '💖'];
+
+    for (let i = 0; i < 22; i++) {
+      const petal = document.createElement('span');
+      petal.className = 'petal';
+      petal.textContent = petalSymbols[Math.floor(Math.random() * petalSymbols.length)];
+      petal.style.left = Math.random() * 100 + 'vw';
+      petal.style.animationDuration = 6 + Math.random() * 6 + 's';
+      petal.style.animationDelay = Math.random() * 5 + 's';
+      petal.style.fontSize = 16 + Math.random() * 16 + 'px';
+      petalsContainer.appendChild(petal);
+    }
+
+    // Cambiar de portada a invitación
+    const coverCard = document.getElementById('coverCard');
+    const inviteCard = document.getElementById('inviteCard');
+    const successCard = document.getElementById('successCard');
+    const openBtn = document.getElementById('openBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+
+    openBtn.addEventListener('click', () => {
+      coverCard.classList.add('hidden');
+      inviteCard.classList.remove('hidden');
+    });
+
+    // Botón "No" travieso
+    function moveNoButton() {
+      const maxX = window.innerWidth - 130;
+      const maxY = window.innerHeight - 70;
+      const randomX = Math.max(16, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(16, Math.floor(Math.random() * maxY));
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = randomX + 'px';
+      noBtn.style.top = randomY + 'px';
+      noBtn.style.zIndex = '25';
+    }
+
+    noBtn.addEventListener('mouseenter', moveNoButton);
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+    noBtn.addEventListener('click', moveNoButton);
+
+    // Confeti al decir Sí
+    function launchConfetti() {
+      const colors = ['#ffffff', '#ffb3d6', '#ff1e8e', '#f6c453', '#ff75b5'];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = 1.8 + Math.random() * 1.8 + 's';
+        piece.style.width = 7 + Math.random() * 8 + 'px';
+        piece.style.height = piece.style.width;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3800);
+      }
+    }
+
+    yesBtn.addEventListener('click', () => {
+      noBtn.classList.add('hidden');
+      inviteCard.classList.add('hidden');
+      successCard.classList.remove('hidden');
+      launchConfetti();
+    });
+
+    // Música suave (Clair de Lune) con Web Audio API offline
+    let audioCtx = null;
+    let isPlaying = false;
+    let noteTimer = null;
+    const musicBtn = document.getElementById('musicBtn');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicLabel = document.getElementById('musicLabel');
+
+    const melody = [
+      392.0, 523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 493.88,
+      440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0, 329.63
+    ];
+
+    function playMelodyLoop() {
+      if (!isPlaying) return;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      let idx = 0;
+      function nextNote() {
+        if (!isPlaying) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(melody[idx % melody.length], audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.2);
+        idx++;
+        noteTimer = setTimeout(nextNote, 820);
+      }
+      nextNote();
+    }
+
+    musicBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        musicIcon.textContent = '⏸️';
+        musicLabel.textContent = 'Pausar música';
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
         }
-
-        // Sintetizador cálido tipo piano suave / caja de música
-        function playPianoNote(midi, duration, velocity = 0.25, delay = 0) {
-            if (!audioCtx || !masterGain) return;
-            const now = audioCtx.currentTime + delay;
-            const freq = midiToFreq(midi);
-
-            // Oscilador fundamental (senoidal cálida)
-            const osc1 = audioCtx.createOscillator();
-            osc1.type = 'sine';
-            osc1.frequency.setValueAtTime(freq, now);
-
-            // Armónico suave (triángulo una octava arriba para brillo de piano)
-            const osc2 = audioCtx.createOscillator();
-            osc2.type = 'triangle';
-            osc2.frequency.setValueAtTime(freq * 2, now);
-
-            const noteGain = audioCtx.createGain();
-            const overtoneGain = audioCtx.createGain();
-
-            overtoneGain.gain.setValueAtTime(0.18, now);
-
-            // Envolvente de ataque dulce y decaimiento largo tipo pedal
-            noteGain.gain.setValueAtTime(0.0001, now);
-            noteGain.gain.linearRampToValueAtTime(velocity, now + 0.06);
-            noteGain.gain.exponentialRampToValueAtTime(velocity * 0.45, now + duration * 0.35);
-            noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 1.4);
-
-            osc1.connect(noteGain);
-            osc2.connect(overtoneGain);
-            overtoneGain.connect(noteGain);
-            noteGain.connect(masterGain);
-
-            osc1.start(now);
-            osc2.start(now);
-            osc1.stop(now + duration + 1.5);
-            osc2.stop(now + duration + 1.5);
-        }
-
-        // Secuencia inspirada en los acordes y arpegios icónicos de "Clair de Lune" (Db Mayor)
-        const clairDeLuneSequence = [
-            // Compás 1: Db Mayor - entrada icónica
-            { notes: [65, 68], dur: 1.6, vel: 0.22 },
-            { notes: [73], dur: 1.1, vel: 0.24 },
-            { notes: [77], dur: 1.4, vel: 0.26 },
-            { notes: [75, 80], dur: 1.2, vel: 0.22 },
-
-            // Compás 2: Descenso suave
-            { notes: [61, 65], dur: 1.5, vel: 0.2 },
-            { notes: [72, 75], dur: 1.3, vel: 0.24 },
-            { notes: [73], dur: 1.1, vel: 0.22 },
-            { notes: [68, 72], dur: 1.4, vel: 0.2 },
-
-            // Compás 3: Bb menor con melodía flotante
-            { notes: [58, 61, 65], dur: 1.6, vel: 0.2 },
-            { notes: [70, 73], dur: 1.3, vel: 0.25 },
-            { notes: [68], dur: 1.1, vel: 0.22 },
-            { notes: [65, 68], dur: 1.3, vel: 0.2 },
-
-            // Compás 4: Gb Mayor / Eb menor con arpegio etéreo
-            { notes: [54, 61, 66], dur: 1.4, vel: 0.19 },
-            { notes: [70], dur: 0.9, vel: 0.23 },
-            { notes: [73], dur: 1.0, vel: 0.25 },
-            { notes: [75], dur: 1.2, vel: 0.26 },
-
-            // Compás 5: Ab7sus4 -> resolución romántica
-            { notes: [56, 63, 68], dur: 1.4, vel: 0.2 },
-            { notes: [72], dur: 1.1, vel: 0.24 },
-            { notes: [73], dur: 1.0, vel: 0.23 },
-            { notes: [77, 80], dur: 1.6, vel: 0.25 },
-
-            // Compás 6: Cierre suave en Db para reiniciar en bucle
-            { notes: [49, 56, 61], dur: 1.8, vel: 0.18 },
-            { notes: [65, 68], dur: 1.5, vel: 0.2 },
-            { notes: [73], dur: 1.9, vel: 0.22 }
-        ];
-
-        function scheduleNextNote() {
-            if (!isPlaying) return;
-            const step = clairDeLuneSequence[stepIndex];
-            step.notes.forEach((midi, idx) => {
-                // Ligero arpegiado en acordes para un toque expresivo de piano real
-                playPianoNote(midi, step.dur, step.vel, idx * 0.085);
-            });
-
-            stepIndex = (stepIndex + 1) % clairDeLuneSequence.length;
-            melodyTimer = setTimeout(scheduleNextNote, step.dur * 820);
-        }
-
-        function initAudioContext() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContextClass();
-                masterGain = audioCtx.createGain();
-                masterGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
-                masterGain.connect(audioCtx.destination);
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
-
-        function startClairDeLune() {
-            if (isPlaying) return;
-            initAudioContext();
-            isPlaying = true;
-            updateMusicUI();
-            scheduleNextNote();
-        }
-
-        function pauseClairDeLune() {
-            isPlaying = false;
-            if (melodyTimer) {
-                clearTimeout(melodyTimer);
-                melodyTimer = null;
-            }
-            updateMusicUI();
-        }
-
-        function updateMusicUI() {
-            if (isPlaying) {
-                musicIcon.classList.add('music-spinning');
-                musicToggle.classList.add('bg-pinkSoft', 'ring-2', 'ring-pinkVibrant');
-                musicIcon.classList.replace('fa-volume-xmark', 'fa-compact-disc');
-                musicIcon.classList.replace('fa-music', 'fa-compact-disc');
-                musicLabel.textContent = 'Claro de luna';
-            } else {
-                musicIcon.classList.remove('music-spinning');
-                musicToggle.classList.remove('bg-pinkSoft', 'ring-2', 'ring-pinkVibrant');
-                musicIcon.classList.replace('fa-compact-disc', 'fa-volume-xmark');
-                musicIcon.classList.replace('fa-music', 'fa-volume-xmark');
-                musicLabel.textContent = 'Pausado';
-            }
-        }
-
-        musicToggle.addEventListener('click', () => {
-            if (isPlaying) {
-                pauseClairDeLune();
-            } else {
-                startClairDeLune();
-            }
-        });
-    </script>
+        playMelodyLoop();
+      } else {
+        musicIcon.textContent = '🎵';
+        musicLabel.textContent = 'Clair de Lune';
+        clearTimeout(noteTimer);
+      }
+    });
+  </script>
 </body>
 </html>
